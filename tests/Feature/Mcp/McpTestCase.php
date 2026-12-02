@@ -20,6 +20,24 @@ abstract class McpTestCase extends TestCase
         $this->withoutMiddleware(\App\Http\Middleware\AddTrailingSlash::class);
     }
 
+    /** Path of a throw-away service-account JSON key (random RSA key). */
+    protected function fakeKeyFile(): string
+    {
+        $opts = ['private_key_bits' => 2048];
+        foreach (['D:/xampp/php/extras/openssl/openssl.cnf', 'C:/xampp/php/extras/openssl/openssl.cnf'] as $cnf) {
+            if (! getenv('OPENSSL_CONF') && is_file($cnf)) {
+                $opts['config'] = $cnf;
+                break;
+            }
+        }
+        $pk = openssl_pkey_new($opts);
+        openssl_pkey_export($pk, $pem, null, isset($opts['config']) ? ['config' => $opts['config']] : []);
+        $file = tempnam(sys_get_temp_dir(), 'gk');
+        file_put_contents($file, json_encode(['client_email' => 'svc@test.iam.gserviceaccount.com', 'private_key' => $pem]));
+
+        return $file;
+    }
+
     protected function rpc(string $method, array $params = [], int $id = 1)
     {
         return $this->postJson('/mcp/'.$this->secret, ['jsonrpc' => '2.0', 'id' => $id, 'method' => $method, 'params' => $params]);

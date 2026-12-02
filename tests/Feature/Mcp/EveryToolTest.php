@@ -277,11 +277,20 @@ class EveryToolTest extends McpTestCase
         $this->ok('delete_page_section', ['section_id' => $sid, 'expected_updated_at' => $sec['updated_at']]);
         $this->ok('purge_item', ['type' => 'section', 'id' => $sid, 'confirm' => true]);
 
+        // ---- Google tools (faked Google; real checks live in AnalyticsToolsTest)
+        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response(['access_token' => 't', 'expires_in' => 3600, 'rows' => []])]);
+        $keyFile = $this->fakeKeyFile();
+        config(['services.google' => ['credentials' => $keyFile, 'ga4_property_id' => '1', 'gsc_site_url' => 'sc-domain:example.com']]);
+        $this->ok('get_analytics_summary');
+        $this->ok('get_analytics_report');
+        $this->ok('get_search_queries');
+        @unlink($keyFile);
+
         // ---- every tool was called
         $all = array_map(fn ($t) => $t->name, Registry::tools());
         $missing = array_diff($all, array_keys($this->called));
         $this->assertSame([], array_values($missing), 'Tools without a test: '.implode(', ', $missing));
-        $this->assertCount(114, $all);
+        $this->assertCount(117, $all);
 
         // ---- only content tables (leads read-only)
         $allowed = array_merge(\App\Console\Commands\CmsImport::TABLES, ['upload_links', 'leads', 'sqlite_master', 'pragma_table_info', 'pragma_table_xinfo', 'main', 'migrations']);

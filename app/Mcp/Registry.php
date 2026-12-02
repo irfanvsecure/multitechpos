@@ -18,6 +18,7 @@ class Registry
         Tools\BusinessTools::class,
         Tools\LeadTools::class,
         Tools\TrashTools::class,
+        Tools\AnalyticsTools::class,
     ];
 
     /** @return list<Tool> */

@@ -28,6 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Read-only Google Analytics 4 + Search Console for the MCP (service account JSON key kept OUTSIDE public_html).
+    'google' => [
+        'credentials' => env('GOOGLE_APPLICATION_CREDENTIALS'),
+        'ga4_property_id' => env('GA4_PROPERTY_ID'),
+        'gsc_site_url' => env('GSC_SITE_URL'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

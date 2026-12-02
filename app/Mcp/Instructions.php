@@ -67,6 +67,8 @@ class Instructions
           the converter strips geotags. An image already uploaded without geo or title: update_image with geo/title
           rewrites the EXIF of every size.
         - Enquiries (demo form, Setup Builder, contact form) are read-only (list_enquiries).
+        - Traffic and search data are read-only: get_analytics_summary / get_analytics_report (Google Analytics 4) and
+          get_search_queries (Search Console). If one returns an error, tell the owner what it says; never estimate numbers.
         - SITE_NOINDEX is {$noindex}. While it is on, every page says noindex and robots.txt disallows all, whatever
           a page's robots value says. Only the owner can change it in the server's .env (get_site_info shows it).
         - Prefer small, targeted edits. Confirm with the owner before deleting pages, posts or images, or before

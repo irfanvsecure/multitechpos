@@ -60,7 +60,7 @@ class McpRulesTest extends McpTestCase
         }
 
         $tools = $this->rpc('tools/list')->json('result.tools');
-        $this->assertCount(114, $tools);
+        $this->assertCount(117, $tools);
         $byName = collect($tools)->keyBy('name');
         foreach ($tools as $t) {
             $this->assertArrayHasKey('readOnlyHint', $t['annotations']);
