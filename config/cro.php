@@ -297,7 +297,7 @@ return [
         ['At the counter', 'fas fa-cash-register', [
             ['Queues build up at busy times', 'Fast barcode billing with quick keys', '/features/'],
             ['Customers don’t come back', 'Loyalty points and customer history', '/retail-management/'],
-            ['Returns and exchanges take ages', 'Invoice lookup and one-step returns', '/paperless-invoicing/'],
+            ['Returns and exchanges take ages', 'Invoice lookup and one-step returns', '/e-invoicing-software-uae/'],
         ]],
         ['Stock & buying', 'fas fa-boxes', [
             ['Stock on the system doesn’t match the shelf', 'Real-time inventory on every sale', '/stock-management/'],

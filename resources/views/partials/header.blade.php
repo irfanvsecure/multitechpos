@@ -72,7 +72,7 @@
                                         <li><a href="{{ $base }}/table-management-pos-uae/"><i class="fas fa-chair"></i><span>Table Management<small>Floor plans &amp; split bills</small></span></a></li>
                                         <li><a href="{{ $base }}/mobile-multitechpos/"><i class="fas fa-mobile-alt"></i><span>Mobile App POS<small>Sell &amp; report on the go</small></span></a></li>
                                         <li><a href="{{ $base }}/woocommerce-pos/"><i class="fab fa-wordpress"></i><span>WooCommerce POS<small>Online &amp; store in sync</small></span></a></li>
-                                        <li><a href="{{ $base }}/paperless-invoicing/"><i class="fas fa-file-invoice"></i><span>Paperless Invoicing<small>Digital, VAT-ready receipts</small></span></a></li>
+                                        <li><a href="{{ $base }}/e-invoicing-software-uae/"><i class="fas fa-file-invoice"></i><span>E-Invoicing<small>Digital, VAT-ready receipts</small></span></a></li>
                                     </ul>
                                 </div>
                                 @include('partials.mega-promo')
