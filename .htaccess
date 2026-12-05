@@ -24,9 +24,12 @@
     RewriteCond %{QUERY_STRING} ^item [NC]
     RewriteRule ^ / [R=301,L]
 
-    # Route everything through public/index.php
-    RewriteCond %{REQUEST_URI} !^/public/
+    # Serve real public assets directly; send every route (including matching
+    # directories under public/) through Laravel.
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
     RewriteRule ^(.*)$ public/$1 [L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/index.php [L]
 </IfModule>
 
 <FilesMatch "\.(env|git|gitignore|gitattributes|editorconfig)$">
