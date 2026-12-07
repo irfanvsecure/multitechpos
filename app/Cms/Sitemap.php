@@ -20,7 +20,7 @@ class Sitemap
                 $urls[] = [
                     'path' => $page->path,
                     'lastmod' => $page->updated_at?->format('Y-m-d') ?? date('Y-m-d'),
-                    'priority' => $page->slug === '' ? '1.0' : (str_contains((string) $page->body_class, 'page-post') ? '0.6' : '0.8'),
+                    'priority' => in_array($page->slug, ['', 'ar'], true) ? '1.0' : (str_contains((string) $page->body_class, 'page-post') ? '0.6' : '0.8'),
                 ];
             }
             foreach (Post::query()->live()->with('seo')->get() as $post) {

@@ -34,8 +34,8 @@ class LeadController extends Controller
             'service' => ['nullable', 'string', 'max:100'],
             'message' => ['nullable', 'string', 'max:3000'],
         ], [
-            'email.required_without' => 'Please give us an email or a phone number.',
-            'phone.required_without' => 'Please give us a phone number or an email.',
+            'email.required_without' => __('Please give us an email or a phone number.'),
+            'phone.required_without' => __('Please give us a phone number or an email.'),
         ]);
 
         $lead = Lead::create($data + [
@@ -62,7 +62,7 @@ class LeadController extends Controller
     private function thankYou(Request $request): RedirectResponse
     {
         // RedirectResponse directly: redirect() would drop the trailing slash
-        return new RedirectResponse($request->getSchemeAndHttpHost().$request->getBaseUrl().'/thank-you/', 303);
+        return new RedirectResponse($request->getSchemeAndHttpHost().$request->getBaseUrl().\App\Cms\Locale::path('/thank-you/'), 303); // Arabic forms send lang=ar
     }
 
     private function emailBody(Lead $lead): string
@@ -80,6 +80,7 @@ class LeadController extends Controller
             $lead->message ?: '-',
             '',
             'Page: '.($lead->page ?: '-'),
+            'Language: '.(\App\Cms\Locale::isArabic() ? 'Arabic' : 'English'),
             'Received: '.$lead->created_at->format('d M Y H:i'),
         ]);
     }

@@ -1,0 +1,3 @@
+# Intermediate files of the translation workflow (cms:ar-extract / cms:ar-work). Only tm/ is needed.
+/source/
+/work/

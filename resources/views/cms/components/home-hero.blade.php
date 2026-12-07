@@ -15,10 +15,10 @@
         return preg_match('/^(\d+)(\D*)$/', $value, $m) ? ['value' => $value, 'count' => $m[1], 'suffix' => $m[2]] : ['value' => $value, 'count' => null, 'suffix' => null];
     };
     $stats = [
-        [$stat('stat_businesses'), 'Businesses served'],
-        [$stat('stat_years'), 'Years of experience'],
-        [$stat('stat_industries'), 'Industries supported'],
-        [$stat('stat_support'), 'Local support'],
+        [$stat('stat_businesses'), __('Businesses served')],
+        [$stat('stat_years'), __('Years of experience')],
+        [$stat('stat_industries'), __('Industries supported')],
+        [$stat('stat_support'), __('Local support')],
     ];
 @endphp
 @if (config('site.ab_test'))
@@ -67,7 +67,7 @@
                     <i class="fab fa-google"></i>
                     <span class="rating-badge__stars" style="--score: {{ $rating['score'] }}" aria-hidden="true"></span>
                     <strong>{{ number_format($rating['score'], 1) }}</strong>
-                    <span>from {{ $rating['count'] }} Google reviews</span>
+                    <span>{{ __('from :count Google reviews', ['count' => $rating['count']]) }}</span>
                 </a>
             @endif
         </div>
@@ -83,18 +83,18 @@
                     @include('partials.form-extras')
                     <input type="hidden" name="message" value="Free demo request from the home page{{ config('site.ab_test') ? ' (version '.strtoupper($variant).')' : '' }}">
                     <label class="hero-form__field">
-                        <span>Your name</span>
-                        <input type="text" name="name" value="{{ old('name') }}" placeholder="e.g. Ahmed Khan" autocomplete="name" required>
+                        <span>{{ __('Your name') }}</span>
+                        <input type="text" name="name" value="{{ old('name') }}" placeholder="{{ __('e.g. Ahmed Khan') }}" autocomplete="name" required>
                     </label>
                     <label class="hero-form__field">
-                        <span>Phone / WhatsApp</span>
+                        <span>{{ __('Phone / WhatsApp') }}</span>
                         <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="+971 5X XXX XXXX" autocomplete="tel" inputmode="tel" required>
                     </label>
                     <label class="hero-form__field">
-                        <span>Business type</span>
+                        <span>{{ __('Business type') }}</span>
                         <select name="service">
                             @foreach ($businesses as $business)
-                                <option @selected(old('service') === $business['name'])>{{ $business['name'] }}</option>
+                                <option value="{{ $business['name'] }}" @selected(old('service') === $business['name'])>{{ __($business['name']) }}</option>
                             @endforeach
                         </select>
                     </label>

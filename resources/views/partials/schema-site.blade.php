@@ -1,6 +1,9 @@
 {{-- Organization + WebSite structured data (every page). Expects $siteUrl. --}}
 @php
     $site = config('site');
+    $isArabic = app()->getLocale() === 'ar';
+    // the WebSite in this page's language (/ or /ar/); the organisation and its logo are shared
+    $langUrl = $siteUrl.\App\Cms\Locale::prefix();
     $schema = [
         '@context' => 'https://schema.org',
         '@graph' => [
@@ -30,9 +33,10 @@
             ],
             [
                 '@type' => 'WebSite',
-                '@id' => $siteUrl.'/#website',
-                'url' => $siteUrl.'/',
+                '@id' => $langUrl.'/#website',
+                'url' => $langUrl.'/',
                 'name' => $site['name'],
+                'inLanguage' => $isArabic ? 'ar' : 'en',
                 'publisher' => ['@id' => $siteUrl.'/#organization'],
             ],
         ],

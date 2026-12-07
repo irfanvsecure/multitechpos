@@ -16,13 +16,25 @@
     $twitterCard = $section('twitter_card') ?: 'summary_large_image';
     // SITE_NOINDEX (pre-launch) wins over every page's own robots value
     $robots = \App\Cms\Cms::noindex() ? 'noindex, nofollow' : $section('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+    // Language: this page in the other language (hreflang + switcher), only when it is published
+    $locale = \App\Cms\Locale::current();
+    $localeInfo = \App\Cms\Locale::SUPPORTED[$locale];
+    $alternates = ($errorPage ?? false) ? [] : \App\Cms\Locale::alternates($current);
+    // not on pages that are noindex by their own setting (thank-you); SITE_NOINDEX alone does not matter
+    $hreflang = count($alternates) > 1 && ! str_contains(strtolower($section('robots')), 'noindex') ? $alternates : [];
+    $other = $locale === 'ar' ? 'en' : 'ar';
+    $langSwitch = isset($alternates[$other]) ? [
+        'url' => $siteUrl.$base.$alternates[$other],
+        'label' => \App\Cms\Locale::SUPPORTED[$other]['native'],
+        'hreflang' => $other,
+    ] : null;
     $ogImage = $section('og_image') ?: $base.config('site.logo');
     if (str_starts_with($ogImage, '/')) {
         $ogImage = $siteUrl.$ogImage;
     }
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ $localeInfo['hreflang'] }}" dir="{{ $localeInfo['dir'] }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,11 +44,22 @@
     @endif
     <meta name="robots" content="{{ $robots }}">
     <link rel="canonical" href="{{ $canonical }}">
+    @foreach ($hreflang as $lang => $path)
+    <link rel="alternate" hreflang="{{ \App\Cms\Locale::SUPPORTED[$lang]['hreflang'] }}" href="{{ $siteUrl.$base.$path }}">
+    @endforeach
+    @if (isset($hreflang['en']))
+    <link rel="alternate" hreflang="x-default" href="{{ $siteUrl.$base.$hreflang['en'] }}">
+    @endif
     @if (config('site.google_site_verification'))
         <meta name="google-site-verification" content="{{ config('site.google_site_verification') }}">
     @endif
 
-    <meta property="og:locale" content="en_US">
+    <meta property="og:locale" content="{{ $localeInfo['og'] }}">
+    @foreach ($hreflang as $lang => $path)
+        @if ($lang !== $locale)
+    <meta property="og:locale:alternate" content="{{ \App\Cms\Locale::SUPPORTED[$lang]['og'] }}">
+        @endif
+    @endforeach
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="{{ config('site.name') }}">
     <meta property="og:title" content="{{ $ogTitle }}">
@@ -58,7 +81,15 @@
 
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ $base }}/css/style.css?v=37">
+    @if ($locale === 'ar')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{{ $base }}/css/style.rtl.css?v=38">
+    <link rel="stylesheet" href="{{ $base }}/css/ar.css?v=1">
+    @else
+    <link rel="stylesheet" href="{{ $base }}/css/style.css?v=38">
+    @endif
 
     @include('partials.schema-site', ['siteUrl' => $siteUrl.$base])
     @stack('schema')

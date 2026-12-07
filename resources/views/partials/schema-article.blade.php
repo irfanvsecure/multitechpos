@@ -6,9 +6,10 @@
         '@context' => 'https://schema.org',
         '@type' => 'BlogPosting',
         'headline' => html_entity_decode($headline, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+        'inLanguage' => app()->getLocale() === 'ar' ? 'ar' : 'en',
         'image' => $image ? (str_starts_with($image, 'http') ? $image : $root.$image) : null,
         'datePublished' => $published ?: null,
-        'author' => ['@type' => 'Person', 'name' => $author, 'url' => $root.'/author/multitech_admin/'],
+        'author' => ['@type' => 'Person', 'name' => $author, 'url' => $root.\App\Cms\Locale::path('/author/multitech_admin/')],
         'publisher' => ['@id' => $root.'/#organization'],
         'mainEntityOfPage' => $root.$current,
     ]);

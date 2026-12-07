@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Cms\Cms;
+use App\Cms\Locale;
 use App\Cms\Seo;
 use App\Models\Page;
 use App\Models\Post;
@@ -31,7 +32,7 @@ class PageController extends Controller
             ]);
         }
 
-        if (! str_contains($slug, '/') && ($post = self::findPost($slug))) {
+        if ($slug !== 'ar' && ! str_contains(Locale::englishSlug($slug), '/') && ($post = self::findPost($slug))) {
             [$prev, $next] = self::neighbours($post);
 
             return response()->view('cms.post', [
@@ -62,14 +63,22 @@ class PageController extends Controller
     /** Older post = previous, newer post = next (by publish time). */
     public static function neighbours(Post $post): array
     {
-        $prev = Post::query()->live()->where(fn ($q) => $q->where('published_at', '<', $post->published_at)
+        $prev = self::sameLocale(Post::query()->live(), $post)->where(fn ($q) => $q->where('published_at', '<', $post->published_at)
             ->orWhere(fn ($q) => $q->where('published_at', $post->published_at)->where('id', '<', $post->id)))
             ->orderByDesc('published_at')->orderByDesc('id')->first(['id', 'slug', 'title']);
-        $next = Post::query()->live()->where(fn ($q) => $q->where('published_at', '>', $post->published_at)
+        $next = self::sameLocale(Post::query()->live(), $post)->where(fn ($q) => $q->where('published_at', '>', $post->published_at)
             ->orWhere(fn ($q) => $q->where('published_at', $post->published_at)->where('id', '>', $post->id)))
             ->orderBy('published_at')->orderBy('id')->first(['id', 'slug', 'title']);
 
         return [$prev, $next];
+    }
+
+    /** Only posts in the same language as $post (Arabic posts have slugs "ar/..."). */
+    private static function sameLocale($query, Post $post)
+    {
+        return Locale::ofSlug($post->slug) === 'ar'
+            ? $query->where('slug', 'like', 'ar/%')
+            : $query->where('slug', 'not like', 'ar/%');
     }
 
     private static function schemaBlocks($owner)
@@ -103,6 +112,7 @@ class PageController extends Controller
             return new RedirectResponse($to, $redirect->status_code === 302 ? 302 : 301);
         }
 
-        return redirect('/', 301); // unchanged from the old Route::fallback
+        // the old catch-all: 301 to the home page (the Arabic home for /ar/... URLs)
+        return new RedirectResponse($request->getSchemeAndHttpHost().$request->getBaseUrl().(Locale::ofPath($path) === 'ar' ? '/ar/' : '/'), 301);
     }
 }

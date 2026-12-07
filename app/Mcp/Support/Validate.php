@@ -19,10 +19,11 @@ class Validate
 
     public static function slug(string $slug, ?Model $ignore = null): string
     {
-        if (! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
-            throw new ToolError("Invalid slug '$slug': use lowercase letters, digits and single hyphens (e.g. retail-pos-software-uae).");
+        // Arabic pages and posts: "ar" (Arabic home) or "ar/<english-slug>"
+        if (! preg_match('/^(?:ar\/)?[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+            throw new ToolError("Invalid slug '$slug': use lowercase letters, digits and single hyphens (e.g. retail-pos-software-uae), or ar/<slug> for the Arabic version.");
         }
-        if (in_array($slug, self::RESERVED, true)) {
+        if (in_array(\App\Cms\Locale::englishSlug($slug), self::RESERVED, true)) {
             throw new ToolError("The slug '$slug' is reserved by the site.");
         }
         $page = Page::withTrashed()->where('slug', $slug)->first();

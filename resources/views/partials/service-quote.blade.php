@@ -7,9 +7,9 @@
 <section class="svc svc-included">
     <div class="wrap">
         <div class="home-head" data-reveal>
-            <span class="tag">No Hidden Extras</span>
-            <h2>Everything You Need to <span class="text-gradient">Get Started</span></h2>
-            <p>Every setup comes with a local team that gets you running and stays with you.</p>
+            <span class="tag">{{ __('No Hidden Extras') }}</span>
+            <h2>{!! __('Everything You Need to <span class="text-gradient">Get Started</span>') !!}</h2>
+            <p>{{ __('Every setup comes with a local team that gets you running and stays with you.') }}</p>
         </div>
 
         <div class="svc-included__grid">
@@ -24,8 +24,8 @@
                 <div class="svc-included__item" data-reveal data-tilt>
                     <span class="icon-tile icon-tile--md icon-tile--{{ $tile }}"><i class="{{ $icon }}"></i></span>
                     <div>
-                        <h3>{{ $name }}</h3>
-                        <p>{{ $text }}</p>
+                        <h3>{{ __($name) }}</h3>
+                        <p>{{ __($text) }}</p>
                     </div>
                 </div>
             @endforeach
@@ -34,4 +34,3 @@
 </section>
 
 @include('partials.testimonials')
-

@@ -3,39 +3,39 @@
         <form class="form" action="{{ $base }}/request-demo" method="post">
           @include('partials.form-extras')
           <div class="form__field form__field--half">
-            <input type="text" name="name" placeholder="First Name" required>
+            <input type="text" name="name" placeholder="{{ __('First Name') }}" required>
           </div>
           <div class="form__field">
-            <textarea name="message" rows="4" placeholder="Message"></textarea>
+            <textarea name="message" rows="4" placeholder="{{ __('Message') }}"></textarea>
           </div>
-          <button type="submit" class="btn btn--sm btn--block">Send Message</button>
+          <button type="submit" class="btn btn--sm btn--block">{{ __('Send Message') }}</button>
         </form>
 @else
         <form class="form" action="{{ $base }}/request-demo" method="post">
           @include('partials.form-extras')
           <div class="form__field">
-            <input type="text" name="name" placeholder="Name" required>
+            <input type="text" name="name" placeholder="{{ __('Name') }}" required>
           </div>
           <div class="form__field">
-            <input type="email" name="email" placeholder="Email (optional)">
+            <input type="email" name="email" placeholder="{{ __('Email (optional)') }}">
           </div>
           <div class="form__field">
-            <input type="tel" name="phone" placeholder="Phone / WhatsApp Number" required>
+            <input type="tel" name="phone" placeholder="{{ __('Phone / WhatsApp Number') }}" required>
           </div>
           <div class="form__field">
-            <input type="text" name="company" placeholder="Company Name">
+            <input type="text" name="company" placeholder="{{ __('Company Name') }}">
           </div>
           <div class="form__field">
             <select name="service">
-              <option value="">Interested Service</option>
-              @foreach (\App\Cms\FormOptions::values('quote_service') as $option)
-              <option>{{ $option }}</option>
+              <option value="">{{ __('Interested Service') }}</option>
+              @foreach (\App\Cms\FormOptions::list('quote_service') as $option)
+              <option value="{{ $option['name'] }}">{{ __($option['label'] ?: $option['name']) }}</option>
               @endforeach
             </select>
           </div>
           <div class="form__field">
-            <textarea name="message" rows="4" placeholder="Message"></textarea>
+            <textarea name="message" rows="4" placeholder="{{ __('Message') }}"></textarea>
           </div>
-          <button type="submit" class="btn btn--sm btn--block">Send</button>
+          <button type="submit" class="btn btn--sm btn--block">{{ __('Send') }}</button>
         </form>
 @endif

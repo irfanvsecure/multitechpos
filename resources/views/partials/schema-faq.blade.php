@@ -3,6 +3,7 @@
     $faqSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'FAQPage',
+        'inLanguage' => app()->getLocale() === 'ar' ? 'ar' : 'en',
         'mainEntity' => collect($faqs)->map(fn ($faq) => [
             '@type' => 'Question',
             'name' => html_entity_decode(strip_tags($faq['q']), ENT_QUOTES | ENT_HTML5, 'UTF-8'),

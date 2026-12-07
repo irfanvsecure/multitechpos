@@ -1,0 +1,54 @@
+/*
+ * Arabic pages (/ar/): loaded after style.rtl.css (the right-to-left copy of style.css made by
+ * `npm run build:rtl`). Only what the automatic flip cannot do lives here.
+ */
+:root {
+    --font: 'Cairo', 'Montserrat', 'Montserrat Web', sans-serif;
+}
+
+html[dir="rtl"] body {
+    font-family: var(--font);
+    line-height: 1.8;
+}
+
+/* Letter-spacing breaks the joined Arabic letters; capitals do not exist */
+html[dir="rtl"] *,
+html[dir="rtl"] *::before,
+html[dir="rtl"] *::after {
+    letter-spacing: normal !important;
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4 {
+    line-height: 1.45;
+}
+
+/* Arrows that mean "forward / more" point left in Arabic */
+html[dir="rtl"] .fa-arrow-right::before,
+html[dir="rtl"] .fa-arrow-left::before,
+html[dir="rtl"] .fa-chevron-right::before,
+html[dir="rtl"] .fa-chevron-left::before,
+html[dir="rtl"] .fa-angle-right::before,
+html[dir="rtl"] .fa-angle-left::before,
+html[dir="rtl"] .fa-angle-double-right::before,
+html[dir="rtl"] .fa-long-arrow-alt-right::before,
+html[dir="rtl"] .fa-arrow-circle-right::before,
+html[dir="rtl"] .fa-caret-right::before {
+    display: inline-block;
+    transform: scaleX(-1);
+}
+
+/* Phone numbers, e-mails and codes read left to right inside Arabic text */
+html[dir="rtl"] a[href^="tel:"],
+html[dir="rtl"] a[href^="mailto:"],
+html[dir="rtl"] input[type="tel"],
+html[dir="rtl"] input[type="email"] {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+html[dir="rtl"] input[type="tel"],
+html[dir="rtl"] input[type="email"] {
+    text-align: right;
+}

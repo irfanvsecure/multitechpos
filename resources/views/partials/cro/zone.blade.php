@@ -6,6 +6,8 @@
     "mid" widgets go in a <template>; main.js moves them up into the page.
 --}}
 @php
+    // Arabic pages (ar/...) get the same widgets as their English page
+    $slug = \App\Cms\Locale::englishSlug($slug) ?: 'home';
     // banner pages that do not sell a product behave like general pages
     if ($kind === 'landing' && preg_match('/^(about-us|customers|downloads|our-blogs)$/', $slug)) {
         $kind = 'general';

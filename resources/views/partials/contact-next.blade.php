@@ -2,9 +2,9 @@
 <section class="contact-next">
     <div class="wrap">
         <div class="home-head" data-reveal>
-            <span class="tag">What Happens Next</span>
-            <h2>From Your Message to a <span class="text-gradient">Working Demo</span></h2>
-            <p>No pushy sales calls. Just a short chat, then a demo set up for how your business works.</p>
+            <span class="tag">{{ __('What Happens Next') }}</span>
+            <h2>{!! __('From Your Message to a <span class="text-gradient">Working Demo</span>') !!}</h2>
+            <p>{{ __('No pushy sales calls. Just a short chat, then a demo set up for how your business works.') }}</p>
         </div>
 
         <ol class="contact-next__list">
@@ -17,17 +17,17 @@
                 <li class="contact-next__item" data-reveal data-tilt>
                     <span class="contact-next__num">{{ $i + 1 }}</span>
                     <span class="icon-tile icon-tile--md icon-tile--{{ $tile }}"><i class="{{ $icon }}"></i></span>
-                    <h3>{{ $name }}</h3>
-                    <p>{{ $text }}</p>
+                    <h3>{{ __($name) }}</h3>
+                    <p>{{ __($text) }}</p>
                 </li>
             @endforeach
         </ol>
 
         <div class="contact-next__fast" data-reveal>
-            <p><i class="fas fa-bolt"></i> Need an answer right now?</p>
+            <p><i class="fas fa-bolt"></i> {{ __('Need an answer right now?') }}</p>
             <div class="btn-row">
                 <a href="tel:{{ config('site.phone') }}" class="btn btn--primary"><i class="fas fa-phone-alt"></i> {{ config('site.phone_display') }}</a>
-                <a href="{{ config('site.whatsapp') }}" class="btn btn--light" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>
+                <a href="{{ config('site.whatsapp') }}" class="btn btn--light" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> {{ __('WhatsApp Us') }}</a>
             </div>
         </div>
     </div>

@@ -40,6 +40,13 @@ class AppServiceProvider extends ServiceProvider
                 $path = '/'.trim($request->path(), '/');
                 $view->with('current', $path === '/' ? '/' : $path.'/');
             }
+
+            // $lbase: the start of links to pages in the page's language ("" or "/ar" after $base).
+            // Images, CSS and JS keep using $base.
+            if (! array_key_exists('lbase', $data)) {
+                $base = $data['base'] ?? rtrim($request->getBasePath(), '/');
+                $view->with('lbase', $base.\App\Cms\Locale::prefix());
+            }
         });
     }
 }

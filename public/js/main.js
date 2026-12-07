@@ -1,4 +1,14 @@
 // MultiTech POS - small site scripts (no libraries needed)
+
+// Arabic pages (/ar/...): <html lang="ar" dir="rtl">. Texts shown to the visitor follow the page
+// language; messages for the sales team (hidden form fields) stay in English.
+const AR = document.documentElement.lang === 'ar';
+const RTL = document.documentElement.dir === 'rtl';
+// t('English', 'Arabic'): the text in the page's language
+function t(en, ar) {
+    return AR ? ar : en;
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     var header = document.querySelector('[data-header]');
     var toggle = document.querySelector('.nav-toggle');
@@ -72,7 +82,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             var max = items.length - visibleCount();
             index = index >= max ? 0 : index + 1;
-            track.style.transform = 'translateX(' + (-index * items[0].offsetWidth) + 'px)';
+            // right-to-left pages: the row starts on the right, so it moves the other way
+            track.style.transform = 'translateX(' + ((RTL ? 1 : -1) * index * items[0].offsetWidth) + 'px)';
         }
 
         slider.addEventListener('mouseenter', function () { paused = true; });
@@ -88,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function go(to) {
             index = (to + count) % count;
-            track.style.transform = 'translateX(' + (-index * 100) + '%)';
+            track.style.transform = 'translateX(' + ((RTL ? 1 : -1) * index * 100) + '%)';
         }
 
         carousel.querySelector('.slider__prev').addEventListener('click', function () { go(index - 1); });
@@ -186,13 +197,13 @@ document.addEventListener('DOMContentLoaded', function () {
         var button = form.querySelector('button[type="submit"]');
 
         // Plain "Send" / "Submit" buttons say what the visitor gets
-        if (button && /^(send|submit)$/i.test(button.textContent.trim())) {
-            button.innerHTML = 'Get My Free Demo <i class="fas fa-arrow-right"></i>';
+        if (button && /^(send|submit|إرسال)$/i.test(button.textContent.trim())) {
+            button.innerHTML = t('Get My Free Demo', 'احصل على عرضك التجريبي المجاني') + ' <i class="fas fa-arrow-right"></i>';
         }
         if (button && form.classList.contains('form') && !form.querySelector('.form__note')) {
             var note = document.createElement('p');
             note.className = 'form__note';
-            note.innerHTML = '<i class="fas fa-lock"></i> Free &middot; No obligation &middot; We reply by phone or WhatsApp';
+            note.innerHTML = '<i class="fas fa-lock"></i> ' + t('Free &middot; No obligation &middot; We reply by phone or WhatsApp', 'مجاني &middot; دون أي التزام &middot; نرد عليك هاتفيًا أو عبر واتساب');
             button.after(note);
         }
 
@@ -201,7 +212,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (phone) {
             phone.addEventListener('input', function () {
                 var digits = phone.value.replace(/\D/g, '').length;
-                phone.setCustomValidity(phone.value && digits < 7 ? 'Please enter your full phone number, e.g. +971 50 123 4567' : '');
+                phone.setCustomValidity(phone.value && digits < 7 ? t('Please enter your full phone number, e.g. +971 50 123 4567', 'يرجى إدخال رقم هاتفك كاملًا، مثل ‎+971 50 123 4567') : '');
             });
         }
 
@@ -219,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 setTimeout(function () {
                     button.disabled = true;
                     button.classList.add('is-sending');
-                    button.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Sending...';
+                    button.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> ' + t('Sending...', 'جارٍ الإرسال...');
                 }, 0);
             }
         });
@@ -231,7 +242,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('button.is-sending').forEach(function (b) {
                 b.disabled = false;
                 b.classList.remove('is-sending');
-                b.innerHTML = 'Send Again <i class="fas fa-arrow-right"></i>';
+                b.innerHTML = t('Send Again', 'إرسال مرة أخرى') + ' <i class="fas fa-arrow-right"></i>';
             });
         }
     });
@@ -349,6 +360,10 @@ document.addEventListener('DOMContentLoaded', function () {
     function waLink(widget, text) {
         return widget.getAttribute('data-wa') + encodeURIComponent(text);
     }
+    // what the visitor sees for an option (the value itself stays in English for the sales team)
+    function label(input) {
+        return input.getAttribute('data-label') || input.value;
+    }
 
     // "Email me this result" forms: keep the visitor's inputs so a failed submit can bring them back.
     // Returns the saved inputs when this form just failed validation.
@@ -382,12 +397,14 @@ document.addEventListener('DOMContentLoaded', function () {
             picked.forEach(function (b) {
                 var li = document.createElement('li');
                 li.innerHTML = '<span class="cro-finder__problem"></span><i class="fas fa-arrow-right"></i><a></a>';
-                li.firstChild.textContent = b.value;
+                li.firstChild.textContent = label(b);
                 li.lastChild.textContent = b.getAttribute('data-fix');
                 li.lastChild.href = b.getAttribute('data-link');
                 list.appendChild(li);
             });
-            var text = 'Hi MultiTech, these are the problems in my business:\n' + picked.map(function (b) { return '- ' + b.value; }).join('\n') + '\nCan you show me how MultiTech POS fixes them?';
+            var items = picked.map(function (b) { return '- ' + label(b); }).join('\n');
+            var text = t('Hi MultiTech, these are the problems in my business:\n' + items + '\nCan you show me how MultiTech POS fixes them?',
+                'مرحبًا MultiTech، هذه هي المشكلات التي تواجه نشاطي التجاري:\n' + items + '\nهل يمكنكم أن تُروني كيف يحلّها MultiTech POS؟');
             finder.querySelector('[data-wa-out]').href = waLink(finder, text);
             if (picked.length) {
                 remember('Problems: ' + picked.map(function (b) { return b.value; }).join(', '));
@@ -409,17 +426,26 @@ document.addEventListener('DOMContentLoaded', function () {
         var back = builder.querySelector('[data-back]');
         var step = 0;
 
-        function value(name) {
+        function value(name, shown) {
             var el = builder.querySelector('input[name="' + name + '"]:checked');
-            return el ? el.value : '';
+            return el ? (shown ? label(el) : el.value) : '';
         }
 
         function summary() {
-            var modules = Array.prototype.map.call(builder.querySelectorAll('input[name="b_modules"]:checked'), function (m) { return m.value; });
+            var checked = builder.querySelectorAll('input[name="b_modules"]:checked');
+            var modules = Array.prototype.map.call(checked, function (m) { return m.value; });
+            // rows: English, for the sales team (the form message is read back after a failed submit)
             var rows = [['Business', value('b_type')], ['Branches', value('b_branches')], ['Counters', value('b_counters')], ['Modules', modules.join(', ') || 'Just the POS']];
+            // shown: the same in the page's language, for the visitor and the WhatsApp message
+            var shown = [
+                [t('Business', 'النشاط التجاري'), value('b_type', true)],
+                [t('Branches', 'الفروع'), value('b_branches', true)],
+                [t('Counters', 'نقاط البيع'), value('b_counters', true)],
+                [t('Modules', 'الوحدات'), Array.prototype.map.call(checked, label).join(t(', ', '، ')) || t('Just the POS', 'نظام نقاط البيع فقط')],
+            ];
             var dl = builder.querySelector('.cro-builder__summary');
             dl.innerHTML = '';
-            rows.forEach(function (r) {
+            shown.forEach(function (r) {
                 var dt = document.createElement('dt');
                 var dd = document.createElement('dd');
                 dt.textContent = r[0];
@@ -427,7 +453,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 dl.appendChild(dt);
                 dl.appendChild(dd);
             });
-            var text = 'Hi MultiTech, I would like a price for this setup:\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n');
+            var text = t('Hi MultiTech, I would like a price for this setup:\n', 'مرحبًا MultiTech، أرغب في معرفة سعر هذا الإعداد:\n') + shown.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n');
             builder.querySelector('[data-wa-out]').href = waLink(builder, text);
             // the setup travels with the contact form in this step
             var form = builder.querySelector('.cro-builder__form');
@@ -511,7 +537,11 @@ document.addEventListener('DOMContentLoaded', function () {
             var lines = Array.prototype.map.call(sliders, function (s) {
                 return s.getAttribute('data-label') + ': ' + s.parentElement.querySelector('output').textContent;
             });
-            var text = 'Hi MultiTech, I used your calculator:\n' + lines.join('\n') + '\nResult: about AED ' + aed(total) + ' a year. How can MultiTech POS help me cut this?';
+            var shownLines = Array.prototype.map.call(sliders, function (s) {
+                return (s.getAttribute('data-label-local') || s.getAttribute('data-label')) + ': ' + s.parentElement.querySelector('output').textContent;
+            });
+            var text = t('Hi MultiTech, I used your calculator:\n' + shownLines.join('\n') + '\nResult: about AED ' + aed(total) + ' a year. How can MultiTech POS help me cut this?',
+                'مرحبًا MultiTech، استخدمت الحاسبة على موقعكم:\n' + shownLines.join('\n') + '\nالنتيجة: نحو ' + aed(total) + ' درهم سنويًا. كيف يمكن لـ MultiTech POS مساعدتي على خفض ذلك؟');
             calc.querySelector('[data-wa-out]').href = waLink(calc, text);
             emailForm.querySelector('input[name="message"]').value = 'Please email this loss calculator result to the visitor\n' + lines.join('\n') + '\nResult: about AED ' + aed(total) + ' a year';
             remember('Calculator: ' + lines.join(', ') + ' = AED ' + aed(total) + '/year');
@@ -536,6 +566,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var dashes = quiz.querySelectorAll('.cro-quiz__progress span');
         var result = quiz.querySelector('.cro-quiz__result');
         var place = quiz.getAttribute('data-place');
+        var placeEn = quiz.getAttribute('data-place-en') || place;
         var emailForm = quiz.querySelector('.cro-result-form');
         var answers = [];
 
@@ -549,19 +580,29 @@ document.addEventListener('DOMContentLoaded', function () {
         function finish() {
             var score = answers.filter(Boolean).length;
             var total = questions.length;
-            var verdicts = score <= 1
-                ? ['Your ' + place + ' is in good shape', 'You have the basics covered. A short demo shows what you could add as you grow, like loyalty, more branches or online sales.']
-                : score <= 2
-                    ? ['A few things are holding you back', 'Some daily jobs still depend on manual work. That is usually where time and money slip away first.']
-                    : ['Your ' + place + ' has outgrown its system', 'Most of what slows you down today is exactly what a modern POS takes care of. It is worth seeing it working on your own products.'];
+            var level = score <= 1 ? 0 : (score <= 2 ? 1 : 2);
+            // English verdicts go to the sales team; the visitor sees them in the page's language
+            var verdictsEn = [
+                ['Your ' + placeEn + ' is in good shape', 'You have the basics covered. A short demo shows what you could add as you grow, like loyalty, more branches or online sales.'],
+                ['A few things are holding you back', 'Some daily jobs still depend on manual work. That is usually where time and money slip away first.'],
+                ['Your ' + placeEn + ' has outgrown its system', 'Most of what slows you down today is exactly what a modern POS takes care of. It is worth seeing it working on your own products.'],
+            ][level];
+            var verdicts = AR ? [
+                [place + ' في وضع جيد', 'لديك الأساسيات. يوضح لك عرض تجريبي قصير ما يمكنك إضافته مع نمو عملك، مثل برامج الولاء أو فروع إضافية أو البيع عبر الإنترنت.'],
+                ['هناك بعض الأمور التي تعيقك', 'لا تزال بعض المهام اليومية تعتمد على العمل اليدوي، وهنا عادةً يبدأ هدر الوقت والمال.'],
+                [place + ' بحاجة إلى نظام أقوى', 'معظم ما يبطئك اليوم هو تحديدًا ما يتولاه نظام نقاط البيع الحديث. يستحق الأمر أن تراه يعمل على منتجاتك أنت.'],
+            ][level] : verdictsEn;
             quiz.querySelector('[data-score]').textContent = score;
             quiz.querySelector('.cro-quiz__ring').style.setProperty('--score', score / total);
             quiz.querySelector('[data-verdict]').textContent = verdicts[0];
             quiz.querySelector('[data-advice]').textContent = verdicts[1];
-            var issues = Array.prototype.filter.call(questions, function (q, n) { return answers[n]; }).map(function (q) { return '- ' + q.querySelector('.cro-quiz__text').textContent; });
-            var text = 'Hi MultiTech, I scored ' + score + '/' + total + ' on your 30-second check.' + (issues.length ? '\nThese apply to us:\n' + issues.join('\n') : '') + '\nCan you show me a demo?';
+            var yes = Array.prototype.filter.call(questions, function (q, n) { return answers[n]; });
+            var issues = yes.map(function (q) { return '- ' + q.querySelector('.cro-quiz__text').textContent; });
+            var issuesEn = yes.map(function (q) { return '- ' + (q.getAttribute('data-en') || q.querySelector('.cro-quiz__text').textContent); });
+            var text = t('Hi MultiTech, I scored ' + score + '/' + total + ' on your 30-second check.' + (issues.length ? '\nThese apply to us:\n' + issues.join('\n') : '') + '\nCan you show me a demo?',
+                'مرحبًا MultiTech، حصلت على ' + score + '/' + total + ' في اختبار الـ 30 ثانية على موقعكم.' + (issues.length ? '\nهذه النقاط تنطبق علينا:\n' + issues.join('\n') : '') + '\nهل يمكنكم تقديم عرض تجريبي لي؟');
             quiz.querySelector('[data-wa-out]').href = waLink(quiz, text);
-            emailForm.querySelector('input[name="message"]').value = 'Please email this 30-second check result to the visitor\nScore: ' + score + '/' + total + '\nResult: ' + verdicts[0] + (issues.length ? '\nThese apply to them:\n' + issues.join('\n') : '');
+            emailForm.querySelector('input[name="message"]').value = 'Please email this 30-second check result to the visitor\nScore: ' + score + '/' + total + '\nResult: ' + verdictsEn[0] + (issuesEn.length ? '\nThese apply to them:\n' + issuesEn.join('\n') : '');
             remember('30-second check: ' + score + '/' + total);
             track('quiz_done', { score: score });
             show(questions.length);
@@ -595,7 +636,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // Day timeline: arrow buttons scroll the track
     document.querySelectorAll('[data-cro="day"]').forEach(function (day) {
         var track = day.querySelector('.cro-day__track');
-        var by = function (dir) { return function () { track.scrollBy({ left: dir * track.clientWidth * .8, behavior: 'smooth' }); }; };
+        // right-to-left pages start at the right edge: "next" scrolls towards the left
+        var by = function (dir) { return function () { track.scrollBy({ left: (RTL ? -dir : dir) * track.clientWidth * .8, behavior: 'smooth' }); }; };
         day.querySelector('[data-day-prev]').addEventListener('click', by(-1));
         day.querySelector('[data-day-next]').addEventListener('click', by(1));
     });
@@ -606,7 +648,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!link || !heroForm) {
             return;
         }
-        if (!link.hasAttribute('data-focus-form') && !/demo|quote/i.test(link.textContent)) {
+        if (!link.hasAttribute('data-focus-form') && !/demo|quote|عرض|تجريبي|سعر/i.test(link.textContent)) {
             return;
         }
         var href = link.getAttribute('href');
@@ -651,7 +693,8 @@ document.addEventListener('DOMContentLoaded', function () {
         tabs.forEach(function (tab, i) {
             tab.addEventListener('click', function () { select(tab, false); });
             tab.addEventListener('keydown', function (event) {
-                var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+                // right-to-left: the next tab is on the left
+                var step = { ArrowRight: RTL ? -1 : 1, ArrowDown: 1, ArrowLeft: RTL ? 1 : -1, ArrowUp: -1 }[event.key];
                 if (step) {
                     event.preventDefault();
                     select(tabs[(i + step + tabs.length) % tabs.length], true);

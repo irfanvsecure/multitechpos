@@ -104,6 +104,10 @@ class Placeholders
             $inner = trim($m[1]);
             $out = function ($value) use ($escape) {
                 $value = is_array($value) ? implode(', ', $value) : (string) $value;
+                // Arabic pages: settings / plan / download texts in lang/ar.json (phone numbers, URLs ... have no entry)
+                if ($value !== '' && Locale::isArabic()) {
+                    $value = (string) __($value);
+                }
 
                 return $escape ? e($value) : $value;
             };
