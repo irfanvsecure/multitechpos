@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Redirect;
 use App\Models\SchemaBlock;
+use App\Support\AutoMigrate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -22,6 +23,7 @@ class PageController extends Controller
 {
     public function show(Request $request, string $path = ''): Response
     {
+        AutoMigrate::ensure(); // a git pull deploy runs its new migrations on the first visit (cheap check otherwise)
         $slug = trim($path, '/');
 
         if ($page = self::findPage($slug)) {
@@ -112,7 +114,13 @@ class PageController extends Controller
             return new RedirectResponse($to, $redirect->status_code === 302 ? 302 : 301);
         }
 
-        // the old catch-all: 301 to the home page (the Arabic home for /ar/... URLs)
-        return new RedirectResponse($request->getSchemeAndHttpHost().$request->getBaseUrl().(Locale::ofPath($path) === 'ar' ? '/ar/' : '/'), 301);
+        // the old catch-all: 301 to the home page (the Arabic home for /ar/... URLs, while it is published;
+        // never back to /ar/ itself, which would loop)
+        $home = Locale::ofPath($path) === 'ar' ? (Locale::pageLink('') ?? '/') : '/';
+        if (trim($home, '/') === trim($path, '/')) {
+            $home = '/';
+        }
+
+        return new RedirectResponse($request->getSchemeAndHttpHost().$request->getBaseUrl().$home, 301);
     }
 }

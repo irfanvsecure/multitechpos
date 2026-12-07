@@ -36,6 +36,7 @@ class AutoMigrate
             if (is_file($marker) && trim((string) file_get_contents($marker)) === $fingerprint) {
                 return;
             }
+            @set_time_limit(300); // a page request may run the content migrations (Arabic import)
             $code = Artisan::call('migrate', ['--force' => true]);
             if ($code === 0) {
                 file_put_contents($marker, $fingerprint);

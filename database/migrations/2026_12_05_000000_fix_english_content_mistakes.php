@@ -131,6 +131,7 @@ return new class extends Migration
         }
 
         if ($done) {
+            \App\Cms\Cms::flush();
             Activity::log('update', null, null, ['fixed' => $done], 'Fixed '.count($done).' English text mistakes (migration)');
             Log::info('English content fixes: '.implode(' | ', $done));
         }
