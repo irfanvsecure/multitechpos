@@ -54,6 +54,7 @@
 
             <div class="btn-row" data-reveal>
                 <a href="#hero-demo" class="btn btn--primary btn--lg-pad" data-focus-form>{{ $button_demo }} <i class="fas fa-arrow-right"></i></a>
+                <a href="tel:{{ config('site.phone') }}" class="btn btn--light btn--lg-pad btn--call" title="{{ config('site.phone_display') }}"><i class="fas fa-phone-alt"></i> {{ __('Call Now') }}</a>
                 <a href="{{ config('site.whatsapp') }}" class="btn btn--light btn--lg-pad" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> {{ $button_whatsapp }}</a>
             </div>
             <ul class="hero-trust" data-reveal>
