@@ -1,12 +1,4 @@
-{{-- Thank-you page: reports the "generate_lead" conversion to GTM / GA (nothing visible). --}}
-@push('scripts')
-    {{-- Conversion: a demo / quote form was sent --}}
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        if (typeof window.gtag === 'function' && !{{ config('site.gtm_id') ? 'true' : 'false' }}) {
-            gtag('event', 'generate_lead', { form_location: document.referrer });
-        } else {
-            dataLayer.push({ event: 'generate_lead', form_location: document.referrer });
-        }
-    </script>
-@endpush
+{{--
+    Thank-you page marker (nothing visible). The "generate_lead" conversion itself is sent by
+    partials/lead-tracking.blade.php on every page, once per visit, so it is not counted twice.
+--}}

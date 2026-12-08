@@ -7,7 +7,7 @@
     <p class="hero-form__title">{{ __('See it working for your business') }}</p>
     <p class="hero-form__text">{{ __('Leave your number and our UAE team will call you back.') }}</p>
 
-    <form class="hero-form__form" action="{{ $base }}/request-demo" method="post">
+    <form class="hero-form__form" name="demo-form" action="{{ $base }}/request-demo" method="post">
         @include('partials.form-extras')
         <input type="hidden" name="service" value="{{ \Illuminate\Support\Str::limit($source, 95, '') }}">
         <input type="hidden" name="message" value="Free demo request from the page: {{ $source }}">

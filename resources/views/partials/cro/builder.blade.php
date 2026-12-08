@@ -78,7 +78,7 @@
                 <dl class="cro-builder__summary"></dl>
 
                 {{-- Contact details: the setup above goes with the request (main.js fills the hidden fields) --}}
-                <form class="cro-builder__form" action="{{ $base }}/request-demo" method="post">
+                <form class="cro-builder__form" name="setup-builder" action="{{ $base }}/request-demo" method="post">
                     @include('partials.form-extras')
                     <input type="hidden" name="service" value="">
                     <input type="hidden" name="message" value="">

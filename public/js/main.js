@@ -142,11 +142,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var href = link.getAttribute('href');
         var where = link.closest('header, footer, .mobile-cta, .whatsapp-float, section');
         var area = where ? (where.className.split(' ')[0] || where.tagName.toLowerCase()) : 'page';
-        if (href.indexOf('tel:') === 0) {
-            track('click_call', { link_location: area });
-        } else if (href.indexOf('wa.me') !== -1) {
-            track('click_whatsapp', { link_location: area });
-        } else if (/\/contact\/?$|#hero-demo$/.test(href)) {
+        // phone / WhatsApp / email clicks and form submits: partials/lead-tracking.blade.php
+        if (/\/contact\/?$|#hero-demo$/.test(href)) {
             track('click_demo', { link_location: area, link_text: link.textContent.trim() });
         }
     });
@@ -165,12 +162,6 @@ document.addEventListener('DOMContentLoaded', function () {
             anchor.after(croMid.content.cloneNode(true));
         }
     }
-
-    document.querySelectorAll('form[action$="/request-demo"]').forEach(function (form) {
-        form.addEventListener('submit', function () {
-            track('form_submit', { form_location: form.closest('section, aside') ? form.closest('section, aside').className.split(' ')[0] : 'page' });
-        });
-    });
 
     // Small storage helpers (storage can be blocked in private windows)
     function stored(area, key, value) {

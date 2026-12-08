@@ -8,7 +8,7 @@
     <p class="callback__title">{!! __('Questions about <span data-callback-topic>the right POS</span>?') !!}</p>
     <p class="callback__text">{{ __('Leave your number. An expert calls you back with answers and a free demo, no sales pressure.') }}</p>
 
-    <form class="callback__form" action="{{ $base }}/request-demo" method="post">
+    <form class="callback__form" name="callback-form" action="{{ $base }}/request-demo" method="post">
         @include('partials.form-extras')
         <input type="hidden" name="service" value="">
         <input type="hidden" name="message" value="">

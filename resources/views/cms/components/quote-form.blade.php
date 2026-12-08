@@ -1,6 +1,6 @@
 {{-- "Get your quote" form. Variant "standard" (most pages) or "names" (/pos-software-uae/). Service options: form_options "quote_service". --}}
 @if (($variant ?? 'standard') === 'names')
-        <form class="form" action="{{ $base }}/request-demo" method="post">
+        <form class="form" name="quote-form" action="{{ $base }}/request-demo" method="post">
           @include('partials.form-extras')
           <div class="form__field form__field--half">
             <input type="text" name="name" placeholder="{{ __('First Name') }}" required>
@@ -11,7 +11,7 @@
           <button type="submit" class="btn btn--sm btn--block">{{ __('Send Message') }}</button>
         </form>
 @else
-        <form class="form" action="{{ $base }}/request-demo" method="post">
+        <form class="form" name="quote-form" action="{{ $base }}/request-demo" method="post">
           @include('partials.form-extras')
           <div class="form__field">
             <input type="text" name="name" placeholder="{{ __('Name') }}" required>

@@ -79,7 +79,7 @@
                 <h2 class="hero-form__title">{{ $form_title }}</h2>
                 <p class="hero-form__text">{{ $form_text }}</p>
 
-                <form class="hero-form__form" action="{{ $base }}/request-demo" method="post">
+                <form class="hero-form__form" name="demo-form" action="{{ $base }}/request-demo" method="post">
                     @include('partials.form-extras')
                     <input type="hidden" name="message" value="Free demo request from the home page{{ config('site.ab_test') ? ' (version '.strtoupper($variant).')' : '' }}">
                     <label class="hero-form__field">
