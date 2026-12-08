@@ -34,10 +34,14 @@
     }
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $localeInfo['hreflang'] }}" dir="{{ $localeInfo['dir'] }}">
+<html lang="{{ $localeInfo['hreflang'] }}" dir="{{ $localeInfo['dir'] }}"@if ($locale === 'ar') translate="no"@endif>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @if ($locale === 'ar')
+        {{-- the Arabic page is the translation: stop Chrome / Google Translate turning it back into English --}}
+        <meta name="google" content="notranslate">
+    @endif
     <title>{{ $pageTitle }}</title>
     @if ($pageDescription)
         <meta name="description" content="{{ $pageDescription }}">
