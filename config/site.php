@@ -25,6 +25,9 @@ return [
     // Tracking (leave empty to disable). Example: GTM-XXXXXXX / G-XXXXXXXXXX
     'gtm_id' => env('GTM_ID'),
     'ga_id' => env('GA_MEASUREMENT_ID'),
+    // GA4 web stream of the live site, used when GA_MEASUREMENT_ID is not set and the request is for one of live_hosts
+    'ga_live_id' => 'G-YCDRXFR355',
+    'live_hosts' => ['multitechpos.com', 'www.multitechpos.com'],
     'google_site_verification' => env('GOOGLE_SITE_VERIFICATION'),
 
     // Home page A/B test of the hero headline + form button (AB_TEST=true in .env to switch on).

@@ -1,7 +1,13 @@
-{{-- Google Tag Manager / Google Analytics. Set GTM_ID or GA_MEASUREMENT_ID in .env to switch on. --}}
+{{--
+    Google Tag Manager / Google Analytics. GTM_ID or GA_MEASUREMENT_ID in .env choose the tag; without them the live
+    site (multitechpos.com) uses its GA4 stream below, and local / staging copies send nothing.
+--}}
+@php
+    $gaId = config('site.ga_id') ?: (in_array(request()->getHost(), config('site.live_hosts', []), true) ? config('site.ga_live_id') : null);
+@endphp
 @if (config('site.gtm_id'))
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ config('site.gtm_id') }}');</script>
-@elseif (config('site.ga_id'))
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{ config('site.ga_id') }}"></script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ config('site.ga_id') }}');</script>
+@elseif ($gaId)
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ $gaId }}');</script>
 @endif
