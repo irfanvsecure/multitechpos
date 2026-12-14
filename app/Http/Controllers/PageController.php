@@ -114,6 +114,15 @@ class PageController extends Controller
             return new RedirectResponse($to, $redirect->status_code === 302 ? 302 : 301);
         }
 
+        // an Arabic page not translated yet: its English page (302, so the /ar/ URL is used once it exists)
+        if (Locale::ofPath($path) === 'ar') {
+            $english = Locale::englishSlug(trim($path, '/'));
+            if ($english !== '' && (Page::query()->where('slug', $english)->where('status', 'published')->exists()
+                || (! str_contains($english, '/') && Post::query()->live()->where('slug', $english)->exists()))) {
+                return new RedirectResponse($request->getSchemeAndHttpHost().$request->getBaseUrl().Locale::path('/'.$english.'/', 'en'), 302);
+            }
+        }
+
         // the old catch-all: 301 to the home page (the Arabic home for /ar/... URLs, while it is published;
         // never back to /ar/ itself, which would loop)
         $home = Locale::ofPath($path) === 'ar' ? (Locale::pageLink('') ?? '/') : '/';
