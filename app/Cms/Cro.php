@@ -10,8 +10,10 @@ class Cro
 {
     public static function config(): array
     {
-        // read the file directly when the server's cached config predates config/cro.php
-        return config('cro') ?: require config_path('cro.php');
+        // read the file directly when the server's cached config predates config/cro.php (or its day_only)
+        $cro = config('cro');
+
+        return $cro && isset($cro['day_only']) ? $cro : require config_path('cro.php');
     }
 
     /** Industry key for a page slug (English or ar/...), e.g. "restaurant". */
