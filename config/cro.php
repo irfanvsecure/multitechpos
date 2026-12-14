@@ -16,6 +16,12 @@ return [
     ],
     'default' => 'retail',
 
+    // The automatic "A day with MultiTech" timeline only on pages it was written for (URL keywords, per industry).
+    // Other pages of that industry skip it; a page can show its own with the day-timeline component.
+    'day_only' => [
+        'restaurant' => 'restaurant|restro|dining|table-management',
+    ],
+
     'industries' => [
 
         'retail' => [

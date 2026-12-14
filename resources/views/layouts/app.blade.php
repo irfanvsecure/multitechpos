@@ -114,7 +114,7 @@
     {{-- Interactive sections (calculator, quiz, builder ...) picked for this page.
          Pages set @section('page_kind'); @section('no_cro') leaves them out. --}}
     @unless ($__env->hasSection('no_cro'))
-        @include('partials.cro.zone', ['kind' => $section('page_kind') ?: 'general', 'slug' => trim($current, '/') ?: 'home'])
+        @include('partials.cro.zone', ['kind' => $section('page_kind') ?: 'general', 'slug' => trim($current, '/') ?: 'home', 'dayOnPage' => $__env->hasSection('day_on_page')])
         @include('partials.callback')
     @endunless
 

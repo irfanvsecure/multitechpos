@@ -12,15 +12,8 @@
     if ($kind === 'landing' && preg_match('/^(about-us|customers|downloads|our-blogs)$/', $slug)) {
         $kind = 'general';
     }
-    // read the file directly when the server's cached config predates config/cro.php
-    $cro = config('cro') ?: require config_path('cro.php');
-    $industry = $cro['default'];
-    foreach ($cro['match'] as $pattern => $key) {
-        if (preg_match('/('.$pattern.')/i', $slug)) {
-            $industry = $key;
-            break;
-        }
-    }
+    $cro = \App\Cms\Cro::config();
+    $industry = \App\Cms\Cro::industry($slug);
     $ind = $cro['industries'][$industry];
     $wa = 'https://wa.me/'.ltrim(config('site.phone'), '+').'?text=';
 
@@ -30,6 +23,11 @@
         'post' => [null, 'quiz'],
         default => [null, 'finder'],
     };
+    // the ready-made day timeline: not where its copy does not fit (cro.day_only),
+    // nor on a page that shows its own (day-timeline component)
+    if ($mid === 'day' && (! empty($dayOnPage) || ! \App\Cms\Cro::dayFits($slug, $industry))) {
+        $mid = null;
+    }
     $shared = compact('ind', 'industry', 'cro', 'wa');
 @endphp
 

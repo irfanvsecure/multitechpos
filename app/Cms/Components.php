@@ -57,6 +57,15 @@ class Components
         'contact-next' => ['partials.contact-next', 'Contact page: what happens after the form is sent.', [], 0, false],
         'post-cta' => ['partials.post-cta', 'Call-to-action card used at the end of blog posts.', [], 0, false],
         'conversion-tracking' => ['cms.components.conversion-tracking', 'Thank-you page marker (nothing visible). The generate_lead conversion is sent by the site-wide lead tracking script.', [], 0, false],
+        'day-timeline' => ['cms.components.day-timeline', '"A Day With MultiTech" timeline (time cards that scroll sideways + a demo card), written for this page. Use it as a page section (not an embed): the page then no longer gets the automatic industry timeline. Every text is optional and plain (no HTML); left out, it uses the industry default copy.', [
+            'tag' => 'string, small pill (default "A Day With MultiTech")',
+            'heading' => 'string, h2, e.g. "One Day at Your Food Truck, Running Itself"',
+            'highlight' => 'string, words of the heading shown in the blue gradient, e.g. "Food Truck" (without heading: the place in the default heading)',
+            'text' => 'string, line under the heading',
+            'items' => 'list of 3-8 {time, title, text}, e.g. {"time": "11:30", "title": "Lunch queue", "text": "..."}',
+            'cta_heading' => 'string, last card heading (default "Want this day in your <place>?")',
+            'cta_button' => 'string, last card button (default "See it in a free demo")',
+        ], 0, false],
         'post-grid' => ['cms.components.post-grid', 'Blog list cards from published posts (newest first).', ['limit' => 'integer, optional (default 6)'], 0, false],
         'quote-form' => ['cms.components.quote-form', '"Get your quote" lead form (CSRF protected). Embed only: place it in an html section with {{embed:N}}. Service options from form_options "quote_service".', [
             'variant' => 'string: "standard" (name, email, phone, company, service, message) or "names" (name + message, used on /pos-software-uae/)',
@@ -116,6 +125,9 @@ class Components
         if ($name === 'service-why') {
             $errors = array_merge($errors, self::validateServiceWhy($attrs ?? []));
         }
+        if ($name === 'day-timeline') {
+            $errors = array_merge($errors, self::validateDayTimeline($attrs ?? [], $asEmbed));
+        }
         foreach ($attrs ?? [] as $value) {
             foreach (Placeholders::validate(is_string($value) ? $value : json_encode($value)) as $e) {
                 $errors[] = $e;
@@ -126,6 +138,42 @@ class Components
     }
 
     /** service-why texts must keep the shape the fixed layout expects. */
+    private static function validateDayTimeline(array $attrs, bool $asEmbed): array
+    {
+        $errors = $asEmbed ? ['day-timeline is a page section, not an embed (the page must know it has one).'] : [];
+        foreach ($attrs as $key => $value) {
+            if ($key === 'items') {
+                continue;
+            }
+            if (! is_string($value)) {
+                $errors[] = "day-timeline '$key' must be a string.";
+            } elseif ($value !== strip_tags($value)) {
+                $errors[] = "day-timeline '$key' is plain text: no HTML.";
+            }
+        }
+        if (array_key_exists('items', $attrs)) {
+            $items = $attrs['items'];
+            if (! is_array($items) || ! array_is_list($items) || count($items) < 3 || count($items) > 8) {
+                $errors[] = "day-timeline 'items' must be a list of 3 to 8 {time, title, text} objects.";
+            } else {
+                foreach ($items as $item) {
+                    if (! is_array($item) || array_diff(array_keys($item), ['time', 'title', 'text'])) {
+                        $errors[] = "day-timeline 'items' entries have only time, title and text.";
+                        break;
+                    }
+                    foreach (['time', 'title', 'text'] as $field) {
+                        if (! is_string($item[$field] ?? null) || trim($item[$field]) === '' || $item[$field] !== strip_tags($item[$field])) {
+                            $errors[] = "day-timeline 'items' need a plain-text $field (no HTML).";
+                            break 2;
+                        }
+                    }
+                }
+            }
+        }
+
+        return $errors;
+    }
+
     private static function validateServiceWhy(array $attrs): array
     {
         $errors = [];

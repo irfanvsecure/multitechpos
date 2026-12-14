@@ -49,7 +49,7 @@ class PageTools extends ToolSet
                 'seo_description' => self::s('Meta description (140-160 characters)'),
                 'focus_keyword' => self::s('Focus keyword (reference only)'),
                 'body_class' => self::s('CSS class on <body> (rarely needed)'),
-                'show_cro' => self::b('Interactive widgets + call-back card (default true)'),
+                'show_cro' => self::b('Interactive widgets + call-back card (default true). The "A Day With MultiTech" timeline among them can be written per page with a day-timeline component section'),
             ], ['slug', 'name', 'page_type'], fn ($a) => $this->createPage($a)),
 
             $this->write('update_page', 'Change page fields. Changing the slug moves the page and adds a 301 from the old URL. Publishing needs exactly one H1.', [
@@ -62,7 +62,7 @@ class PageTools extends ToolSet
                 'status' => self::e('Status', ['published', 'draft']),
                 'body_class' => self::s('CSS class on <body>'),
                 'page_kind' => self::e('Which interactive widgets the page gets', ['home', 'landing', 'post', 'general']),
-                'show_cro' => self::b('Interactive widgets + call-back card'),
+                'show_cro' => self::b('Interactive widgets + call-back card. The "A Day With MultiTech" timeline among them can be written per page with a day-timeline component section'),
                 'sort_order' => self::i('Order in lists'),
             ], ['page_id', 'expected_updated_at'], fn ($a) => $this->updatePage($a)),
 
