@@ -20,6 +20,10 @@ return [
     // Other pages of that industry skip it; a page can show its own with the day-timeline component.
     'day_only' => [
         'restaurant' => 'restaurant|restro|dining|table-management',
+        // salon copy: not on gym or medical spa pages
+        'salon' => '^(?!.*(gym|medical)).*(salon|spa|barber|nail|beauty|appointment)',
+        // supermarket copy: not on dates shop or gas station pages
+        'grocery' => 'grocery|supermarket',
     ],
 
     'industries' => [
