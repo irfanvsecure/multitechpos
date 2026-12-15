@@ -27,7 +27,7 @@ class PageController extends Controller
         $slug = trim($path, '/');
 
         if ($page = self::findPage($slug)) {
-            return response()->view('cms.page', [
+            return self::html($request, 'cms.page', [
                 'page' => $page,
                 'seo' => Seo::for($page, $page->name),
                 'schemaBlocks' => self::schemaBlocks($page),
@@ -37,7 +37,7 @@ class PageController extends Controller
         if ($slug !== 'ar' && ! str_contains(Locale::englishSlug($slug), '/') && ($post = self::findPost($slug))) {
             [$prev, $next] = self::neighbours($post);
 
-            return response()->view('cms.post', [
+            return self::html($request, 'cms.post', [
                 'post' => $post,
                 'prev' => $prev,
                 'next' => $next,
@@ -47,6 +47,15 @@ class PageController extends Controller
         }
 
         return self::redirectOrFallback($request);
+    }
+
+    private static function html(Request $request, string $view, array $data): Response
+    {
+        $response = response()->view($view, $data);
+
+        return Locale::isArabic()
+            ? $response->setContent(Locale::directLinks((string) $response->getContent(), $request->getBaseUrl()))
+            : $response;
     }
 
     public static function findPage(string $slug): ?Page

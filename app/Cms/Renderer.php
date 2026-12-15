@@ -4,6 +4,7 @@ namespace App\Cms;
 
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\Post;
 
 /**
  * Turns stored sections into HTML. Must be called from inside a Blade view that is
@@ -14,13 +15,27 @@ class Renderer
     public static function page(Page $page, string $base, string $current): string
     {
         $html = '';
+        $blog = Locale::englishSlug($page->slug) === 'our-blogs';
         foreach ($page->sections as $section) {
             if ($section->is_visible) {
                 $html .= self::section($section, $page, $base, $current)."\n";
+                if ($blog && str_contains((string) $section->content, 'post-grid')) {
+                    $html .= self::morePosts((string) $section->content, $base);
+                    $blog = false;
+                }
             }
         }
 
         return $html;
+    }
+
+    /** The live posts in the current language that the blog grid ($grid) does not link to, newest first. */
+    private static function morePosts(string $grid, string $base): string
+    {
+        $posts = Post::query()->live()->orderByDesc('published_at')->orderByDesc('id')->get(['id', 'slug', 'title', 'cover_image'])
+            ->filter(fn ($p) => Locale::ofSlug($p->slug) === Locale::current() && ! str_contains($grid, $p->path.'"'));
+
+        return view('partials.more-posts', ['posts' => $posts, 'base' => $base])->render();
     }
 
     public static function section(PageSection $section, ?Page $page, string $base, string $current): string

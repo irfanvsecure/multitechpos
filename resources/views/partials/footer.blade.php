@@ -69,7 +69,7 @@
 
     <div class="footer-bottom">
         <div class="wrap footer-bottom__inner">
-            <p>{!! __('&copy; :year MultiTech POS. All rights reserved by <a href="http://mait.ae" target="_blank" rel="noopener">MAIT</a>.', ['year' => date('Y')]) !!}</p>
+            <p>{!! __('&copy; :year MultiTech POS. All rights reserved by <a href="https://mait.ae/" target="_blank" rel="noopener">MAIT</a>.', ['year' => date('Y')]) !!}</p>
             <ul class="footer-legal">
                 @if($menuUrl = \App\Cms\Locale::pageLink('privacy-policy'))<li><a href="{{ $base }}{{ $menuUrl }}">{{ __('Privacy Policy') }}</a></li>@endif
                 @if($menuUrl = \App\Cms\Locale::pageLink('terms-of-service'))<li><a href="{{ $base }}{{ $menuUrl }}">{{ __('Terms & Conditions') }}</a></li>@endif

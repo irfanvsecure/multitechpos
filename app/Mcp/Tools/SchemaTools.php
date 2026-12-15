@@ -24,6 +24,9 @@ class SchemaTools extends ToolSet
 {
     public const GENERATE = ['Organization', 'LocalBusiness', 'SoftwareApplication', 'Service', 'Product', 'FAQPage', 'BreadcrumbList', 'Article'];
 
+    /** Google's software app result needs a price and a rating; this site has neither, so audits report the block as an error. */
+    private const SOFTWARE_NOTE = 'SoftwareApplication without offers.price and a rating is reported as invalid by Google and Semrush (the site publishes neither). Use a Service block instead.';
+
     public function tools(): array
     {
         $owner = self::ownerProps();
@@ -43,7 +46,7 @@ class SchemaTools extends ToolSet
                 'expected_updated_at' => self::expected(),
             ], ['id', 'expected_updated_at'], fn ($a) => $this->remove($a)),
 
-            $this->write('generate_schema', 'Build a JSON-LD block from site data: Organization, LocalBusiness (Musaffah office, areaServed Dubai/Abu Dhabi/Sharjah/UAE), SoftwareApplication (POS page or download; no price unless one is set in pricing_plans; never ratings), Service (ERP/industry pages), Product (hardware item, no price), FAQPage, BreadcrumbList, Article (blog post). save=false (default) only returns it.', $owner + [
+            $this->write('generate_schema', 'Build a JSON-LD block from site data: Organization, LocalBusiness (Musaffah office, areaServed Dubai/Abu Dhabi/Sharjah/UAE), SoftwareApplication (POS page or download; avoid: without a price and rating Google and Semrush report it as invalid, use Service), Service (ERP/industry pages), Product (hardware item, no price), FAQPage, BreadcrumbList, Article (blog post). save=false (default) only returns it.', $owner + [
                 'type' => self::e('Schema type', self::GENERATE),
                 'download_slug' => self::s('SoftwareApplication for this download (restropro, salonpro, laundrypro, tailorpro)'),
                 'hardware_id' => self::i('Product for this hardware item'),
@@ -149,7 +152,7 @@ class SchemaTools extends ToolSet
         ])->save();
         Activity::log($existing ? 'update' : 'create', $block, $before, self::blockOut($block), "$type schema".($owner ? ' on '.$owner->path : ' (site-wide)'), [$owner?->path]);
 
-        return ['block' => self::blockOut($block->fresh())];
+        return ['block' => self::blockOut($block->fresh())] + (str_contains($type, 'SoftwareApplication') ? ['warning' => self::SOFTWARE_NOTE] : []);
     }
 
     private function remove(array $a): array

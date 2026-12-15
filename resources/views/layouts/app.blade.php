@@ -89,10 +89,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="{{ $base }}/css/style.rtl.css?v=38">
-    <link rel="stylesheet" href="{{ $base }}/css/ar.css?v=1">
+    <link rel="stylesheet" href="{{ $base }}/css/style.rtl.min.css?v=39">
+    <link rel="stylesheet" href="{{ $base }}/css/ar.min.css?v=2">
     @else
-    <link rel="stylesheet" href="{{ $base }}/css/style.css?v=38">
+    <link rel="stylesheet" href="{{ $base }}/css/style.min.css?v=39">
     @endif
 
     @include('partials.schema-site', ['siteUrl' => $siteUrl.$base])
@@ -123,7 +123,7 @@
     @include('partials.mobile-cta')
     <template id="inline-cta">@include('partials.inline-cta')</template>
 
-    <script src="{{ $base }}/js/main.js?v=15" defer></script>
+    <script src="{{ $base }}/js/main.min.js?v=16" defer></script>
     @stack('scripts')
     @include('partials.lead-tracking')
 </body>

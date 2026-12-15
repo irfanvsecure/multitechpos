@@ -5,7 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "build:rtl": "rtlcss public/css/style.css public/css/style.rtl.css"
+        "build:rtl": "rtlcss public/css/style.css public/css/style.rtl.css",
+        "build:min": "node minify.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

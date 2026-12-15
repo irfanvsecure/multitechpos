@@ -115,6 +115,24 @@ class Locale
         return isset($published[$englishSlug]) ? self::path('/'.$englishSlug.'/', 'en') : null;
     }
 
+    /**
+     * Finished HTML of an Arabic page: links to /ar/x/ pages that have no Arabic version yet go straight
+     * to the English /x/ (no 302 hop for visitors and crawlers). They turn Arabic by themselves once the page exists.
+     */
+    public static function directLinks(string $html, string $base = ''): string
+    {
+        $live = \Illuminate\Support\Facades\Cache::remember(Cms::cacheKey('live-slugs'), 3600, fn () => array_flip(array_merge(
+            \App\Models\Page::query()->where('status', 'published')->pluck('slug')->all(),
+            \App\Models\Post::query()->live()->pluck('slug')->all(),
+        )));
+
+        return preg_replace_callback('~(\shref="'.preg_quote($base, '~').')/ar/([^"?#]+?)(/?(?:[?#][^"]*)?")~', function ($m) use ($live) {
+            $slug = trim($m[2], '/');
+
+            return ! isset($live['ar/'.$slug]) && isset($live[$slug]) ? $m[1].'/'.$slug.$m[3] : $m[0];
+        }, $html) ?? $html;
+    }
+
     /** A site path (/contact/) in the current or given locale (/ar/contact/). */
     public static function path(string $path, ?string $locale = null): string
     {

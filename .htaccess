@@ -35,3 +35,9 @@
 <FilesMatch "\.(env|git|gitignore|gitattributes|editorconfig)$">
     Require all denied
 </FilesMatch>
+
+# HSTS: browsers always use https for the live site (not set on localhost)
+<IfModule mod_headers.c>
+    SetEnvIfNoCase Host "^(www\.)?multitechpos\.com$" MTP_LIVE
+    Header always set Strict-Transport-Security "max-age=31536000" env=MTP_LIVE
+</IfModule>

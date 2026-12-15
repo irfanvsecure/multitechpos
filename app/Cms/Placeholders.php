@@ -127,7 +127,7 @@ class Placeholders
             return match ($kind) {
                 'setting' => $out($settings[$name] ?? ''),
                 'plan' => $out(self::plans()->get($name)?->{in_array($field, self::PLAN_FIELDS, true) ? $field : 'name'} ?? ''),
-                'download' => $out(self::downloads()->get($name)?->{in_array($field, self::DOWNLOAD_FIELDS, true) ? $field : 'download_url'} ?? ''),
+                'download' => $out(self::downloadValue($name, $field)),
                 'embed' => $embed ? $embed((int) $name) : '',
             };
         }, $text);
@@ -137,6 +137,15 @@ class Placeholders
     public static function renderText(?string $text): string
     {
         return self::render($text, '', null, false);
+    }
+
+    /** A download_url that is one of our own pages (/contact/) follows the page's language. */
+    private static function downloadValue(string $name, ?string $field): string
+    {
+        $field = in_array($field, self::DOWNLOAD_FIELDS, true) ? $field : 'download_url';
+        $value = (string) (self::downloads()->get($name)?->{$field} ?? '');
+
+        return $field === 'download_url' && preg_match('#^/[^.]*/$#', $value) && Locale::isArabic() ? Locale::path($value) : $value;
     }
 
     private static function plans()
