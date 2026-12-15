@@ -10,7 +10,7 @@
 <article class="post">
     <header class="post__header">
         <h1>{{ $post->title }}</h1>
-        <div class="post__meta">{{ __('By') }} <a href="{{ $lbase }}/author/multitech_admin/">{{ $post->author_name }}</a> / {{ \App\Cms\Locale::isArabic() ? $post->published_at?->locale('ar')->translatedFormat('j F Y') : $post->published_at?->format('F j, Y') }}</div>
+        <div class="post__meta">{{ __('By') }} <a href="{{ $lbase }}/about-us/">{{ $post->author_name }}</a> / {{ \App\Cms\Locale::isArabic() ? $post->published_at?->locale('ar')->translatedFormat('j F Y') : $post->published_at?->format('F j, Y') }}</div>
     </header>
     <div class="post__content{{ ($post->options['narrow'] ?? false) ? ' post__content--narrow' : '' }} prose">
 {!! \App\Cms\Placeholders::render($post->content, $base) !!}

@@ -12,6 +12,11 @@ use App\Models\Post;
  */
 class Renderer
 {
+    /** Guides stored as pages, not posts: the blog page lists them too, else they are 3-4 clicks from the home page. */
+    private const GUIDE_PAGES = ['best-point-of-sale-system-for-salons-spas-2026', 'cloud-vs-traditional-pos-for-salons',
+        'how-to-choose-a-point-of-sale-system-for-your-beauty-business', 'salon-appointment-management-reduce-no-shows-uae',
+        'salon-management-software-features-uae-2026', 'salon-pos-systems-uae-increase-revenue'];
+
     public static function page(Page $page, string $base, string $current): string
     {
         $html = '';
@@ -29,10 +34,14 @@ class Renderer
         return $html;
     }
 
-    /** The live posts in the current language that the blog grid ($grid) does not link to, newest first. */
+    /** The live posts (newest first), then the guide pages, in the current language that the blog grid ($grid) does not link to. */
     private static function morePosts(string $grid, string $base): string
     {
-        $posts = Post::query()->live()->orderByDesc('published_at')->orderByDesc('id')->get(['id', 'slug', 'title', 'cover_image'])
+        $posts = Post::query()->live()->orderByDesc('published_at')->orderByDesc('id')->get(['id', 'slug', 'title', 'cover_image'])->toBase();
+        $guides = Page::query()->where('status', 'published')->with('seo')->orderByDesc('id')
+            ->whereIn('slug', array_merge(self::GUIDE_PAGES, array_map(Locale::arabicSlug(...), self::GUIDE_PAGES)))->get()
+            ->map(fn ($p) => (object) ['slug' => $p->slug, 'path' => $p->path, 'title' => $p->name, 'cover_image' => str_starts_with((string) $p->seo?->og_image, '/') ? $p->seo->og_image : null]);
+        $posts = $posts->concat($guides)
             ->filter(fn ($p) => Locale::ofSlug($p->slug) === Locale::current() && ! str_contains($grid, $p->path.'"'));
 
         return view('partials.more-posts', ['posts' => $posts, 'base' => $base])->render();

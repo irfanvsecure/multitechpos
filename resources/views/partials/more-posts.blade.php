@@ -1,4 +1,4 @@
-{{-- Blog page: every live post in this language that the hand-picked grid above does not link to,
+{{-- Blog page: every live post and guide page in this language that the hand-picked grid above does not link to,
      so no article is orphaned or buried behind previous/next links. Expects $posts, $base. --}}
 @if ($posts->isNotEmpty())
 <section class="section section--p10">

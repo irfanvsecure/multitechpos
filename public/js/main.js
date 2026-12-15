@@ -10,6 +10,11 @@ function t(en, ar) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+    // Links kept out of the HTML because the site refuses crawlers (footer LinkedIn icon)
+    document.querySelectorAll('a[data-href]').forEach(function (link) {
+        link.href = link.dataset.href;
+    });
+
     var header = document.querySelector('[data-header]');
     var toggle = document.querySelector('.nav-toggle');
 

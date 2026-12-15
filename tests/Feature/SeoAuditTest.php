@@ -41,4 +41,17 @@ class SeoAuditTest extends TestCase
             $this->assertStringContainsString('/'.$slug.'/"', $html);
         }
     }
+
+    public function test_industry_cards_are_added_once_and_only_for_published_pages(): void
+    {
+        $this->pages = ['', 'by-industry', 'more-pos-industries', 'digital-dining-pos-software', 'footwear-pos-system-uae'];
+        $this->loadSiteContent();
+        $migration = require database_path('migrations/2026_12_15_000001_fix_seo_audit_leftovers.php');
+        $migration->up();
+        $migration->up();
+        $html = Render::full(Page::query()->where('slug', 'more-pos-industries')->firstOrFail());
+        $this->assertSame(2, substr_count($html, '/digital-dining-pos-software/"'));
+        $this->assertSame(2, substr_count($html, '/footwear-pos-system-uae/"'));
+        $this->assertStringNotContainsString('/cafeteria-pos-software-systems/"', $html);
+    }
 }

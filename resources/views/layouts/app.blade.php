@@ -123,7 +123,7 @@
     @include('partials.mobile-cta')
     <template id="inline-cta">@include('partials.inline-cta')</template>
 
-    <script src="{{ $base }}/js/main.min.js?v=16" defer></script>
+    <script src="{{ $base }}/js/main.min.js?v=17" defer></script>
     @stack('scripts')
     @include('partials.lead-tracking')
 </body>
