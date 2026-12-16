@@ -133,6 +133,16 @@ class Locale
         }, $html) ?? $html;
     }
 
+    /**
+     * Finished HTML of a page: WhatsApp answers crawlers with 429 (too many requests), which audits count as a broken
+     * link on every page. So the link is in data-href and main.js puts it in place; without JavaScript the button
+     * opens the contact page.
+     */
+    public static function whatsappLinks(string $html, string $base = ''): string
+    {
+        return preg_replace('~(<a\s[^>]*?)\bhref="(https://wa\.me/[^"]*)"~i', '$1href="'.$base.self::path('/contact/').'" data-href="$2"', $html) ?? $html;
+    }
+
     /** A site path (/contact/) in the current or given locale (/ar/contact/). */
     public static function path(string $path, ?string $locale = null): string
     {

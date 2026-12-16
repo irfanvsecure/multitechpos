@@ -54,4 +54,16 @@ class SeoAuditTest extends TestCase
         $this->assertSame(2, substr_count($html, '/footwear-pos-system-uae/"'));
         $this->assertStringNotContainsString('/cafeteria-pos-software-systems/"', $html);
     }
+
+    public function test_whatsapp_links_are_not_in_the_html_for_crawlers(): void
+    {
+        $this->loadSiteContent();
+        foreach (['/', '/retail-pos-software-uae/', '/what-makes-a-tax-invoice-valid/'] as $url) {
+            $response = $this->withoutMiddleware(\App\Http\Middleware\AddTrailingSlash::class)->get($url); // the test client drops the last slash
+            $this->assertSame(200, $response->status(), $url.' -> '.$response->headers->get('Location'));
+            $html = $response->getContent();
+            $this->assertStringNotContainsString(' href="https://wa.me', $html);
+            $this->assertStringContainsString('href="/contact/" data-href="https://wa.me/', $html);
+        }
+    }
 }

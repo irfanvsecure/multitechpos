@@ -12,9 +12,7 @@
             </ul>
             <div class="footer-social">
                 @foreach (\App\Cms\Content::socialLinks() as $social)
-                {{-- Facebook answers crawlers with error 400, which audits count as a broken link on each page:
-                     main.js turns data-href into the href. The profile is still in the schema (sameAs). --}}
-                <a {!! str_contains($social['url'], 'facebook.com') ? 'data-href' : 'href' !!}="{{ $social['url'] }}" target="_blank" rel="noopener" aria-label="{{ $social['label'] }}"><i class="{{ $social['icon'] }}"></i></a>
+                <a href="{{ $social['url'] }}" target="_blank" rel="noopener" aria-label="{{ $social['label'] }}"><i class="{{ $social['icon'] }}"></i></a>
                 @endforeach
                 <a href="{{ config('site.whatsapp') }}" target="_blank" rel="noopener" aria-label="{{ __('WhatsApp') }}"><i class="fab fa-whatsapp"></i></a>
             </div>

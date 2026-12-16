@@ -52,10 +52,9 @@ class PageController extends Controller
     private static function html(Request $request, string $view, array $data): Response
     {
         $response = response()->view($view, $data);
+        $html = Locale::whatsappLinks((string) $response->getContent(), $request->getBaseUrl());
 
-        return Locale::isArabic()
-            ? $response->setContent(Locale::directLinks((string) $response->getContent(), $request->getBaseUrl()))
-            : $response;
+        return $response->setContent(Locale::isArabic() ? Locale::directLinks($html, $request->getBaseUrl()) : $html);
     }
 
     public static function findPage(string $slug): ?Page

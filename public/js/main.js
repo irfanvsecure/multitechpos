@@ -10,10 +10,15 @@ function t(en, ar) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-    // Links kept out of the HTML because the site refuses crawlers (footer Facebook icon)
-    document.querySelectorAll('a[data-href]').forEach(function (link) {
-        link.href = link.dataset.href;
-    });
+    // WhatsApp links: the HTML has the contact page as href and the chat link in data-href (Locale::whatsappLinks).
+    // Also inside <template>s, which are copied into the page later.
+    function setLinks(root) {
+        root.querySelectorAll('a[data-href]').forEach(function (link) {
+            link.href = link.dataset.href;
+        });
+        root.querySelectorAll('template').forEach(function (tpl) { setLinks(tpl.content); });
+    }
+    setLinks(document);
 
     var header = document.querySelector('[data-header]');
     var toggle = document.querySelector('.nav-toggle');
