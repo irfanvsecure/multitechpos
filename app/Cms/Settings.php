@@ -40,7 +40,7 @@ class Settings
         'robots_txt' => [self::ROBOTS, 'seo', 'robots.txt rules (the Sitemap line is added automatically; SITE_NOINDEX overrides everything)', 'text'],
     ];
 
-    public const ROBOTS = "User-agent: *\nAllow: /\nDisallow: /request-demo\nDisallow: /thank-you/\nDisallow: /?s=\nDisallow: /public/\nDisallow: /index.php?item=\n\n# --- OpenAI (ChatGPT) ---\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\n# --- Anthropic (Claude) ---\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\n# --- Perplexity ---\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Perplexity-User\nAllow: /\n\n# --- Google (Gemini / generative AI) ---\nUser-agent: Google-Extended\nAllow: /\n\n# --- Apple Intelligence ---\nUser-agent: Applebot-Extended\nAllow: /\n\n# --- Microsoft Copilot / Bing AI ---\nUser-agent: Bingbot\nAllow: /";
+    public const ROBOTS = "User-agent: *\nAllow: /\nDisallow: /request-demo\nDisallow: /thank-you/\nDisallow: /?s=\nDisallow: /public/\n\n# --- OpenAI (ChatGPT) ---\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\n# --- Anthropic (Claude) ---\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\n# --- Perplexity ---\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Perplexity-User\nAllow: /\n\n# --- Google (Gemini / generative AI) ---\nUser-agent: Google-Extended\nAllow: /\n\n# --- Apple Intelligence ---\nUser-agent: Applebot-Extended\nAllow: /\n\n# --- Microsoft Copilot / Bing AI ---\nUser-agent: Bingbot\nAllow: /";
 
     private static ?array $memo = null;
 
