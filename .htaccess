@@ -22,7 +22,13 @@
     RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/index\.php[\s?] [NC]
     RewriteRule ^ / [R=301,L]
 
-    # Block sensitive files and folders
+    # Block sensitive files and folders. Known secrets (.env, .git, .htaccess ...) always; any other hidden file or
+    # folder only when it really exists, so a made-up URL such as /abc/.php goes on to Laravel (-> home) instead of 403.
+    RewriteRule (^|/)\.(env|git|svn|hg|ht|DS_Store|idea|vscode|user\.ini) - [F,L,NC]
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d [OR]
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -d
     RewriteRule (^|/)\. - [F,L]
     RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor|node_modules)(/|$) - [F,L]
     RewriteRule ^(artisan|composer\.(json|lock)|package\.json|phpunit\.xml)$ - [F,L]
